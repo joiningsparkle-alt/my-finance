@@ -20,6 +20,12 @@ Application web complet de gestion financière personnelle : journal comptable q
 - 💾 تخزين محلي IndexedDB + نسخ احتياطي/استيراد/استعادة مع تحقق | Sauvegarde/restauration locale
 - 📱 **PWA** — تُثبَّت كتطبيق وتعمل بدون إنترنت | Installable, fonctionne hors ligne
 
+## ⬇️ نسخة جاهزة بملف واحد / Version autonome
+
+ملف **[`my-finance.html`](./my-finance.html)** — التطبيق كاملاً (HTML+CSS+JS) في ملف واحد بحجم 1.35 ميغابايت. حمّله وافتحه بالنقر المزدوج — لا يحتاج تثبيتاً ولا خادماً.
+
+Fichier **[`my-finance.html`](./my-finance.html)** : toute l'application dans un seul fichier (1,35 Mo). Téléchargez-le et ouvrez-le directement.
+
 ## التشغيل / Démarrage
 
 ```bash
