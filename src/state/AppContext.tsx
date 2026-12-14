@@ -44,6 +44,7 @@ export function useApp(): AppContextValue {
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
   const [ready, setReady] = useState(false)
+  const [bootError, setBootError] = useState<string | null>(null)
   const [settings, setSettings] = useState<AppSettings>(DEFAULT_SETTINGS)
   const [locked, setLockedState] = useState(false)
   const [toasts, setToasts] = useState<Toast[]>([])
@@ -54,20 +55,24 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     let cancelled = false
     ;(async () => {
-      await ensureDefaults()
-      await seedDemoData()
-      const created = await runDueRecurringRules()
-      if (created > 0 && 'Notification' in window && Notification.permission === 'granted') {
-        void created
-      }
-      const stored = await getSetting<Partial<AppSettings>>('app', {})
-      const merged = { ...DEFAULT_SETTINGS, ...stored }
-      if (!cancelled) {
-        setSettings(merged)
-        const lockedNow = merged.lock_enabled ? await isLocked() : false
-        setLockedState(lockedNow)
-        await touchActivity()
-        setReady(true)
+      try {
+        await ensureDefaults()
+        await seedDemoData()
+        const created = await runDueRecurringRules()
+        if (created > 0 && 'Notification' in window && Notification.permission === 'granted') {
+          void created
+        }
+        const stored = await getSetting<Partial<AppSettings>>('app', {})
+        const merged = { ...DEFAULT_SETTINGS, ...stored }
+        if (!cancelled) {
+          setSettings(merged)
+          const lockedNow = merged.lock_enabled ? await isLocked() : false
+          setLockedState(lockedNow)
+          await touchActivity()
+          setReady(true)
+        }
+      } catch (err) {
+        if (!cancelled) setBootError(err instanceof Error ? `${err.name}: ${err.message}` : String(err))
       }
     })()
     return () => {
@@ -169,7 +174,17 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <AppContext.Provider value={value}>
-      {ready && children}
+      {bootError ? (
+        <div className="flex min-h-dvh items-center justify-center bg-surface p-6 dark:bg-navy-950">
+          <div className="anim-fade-up max-w-md rounded-2xl bg-card p-6 text-center shadow-card dark:bg-card-dark">
+            <div className="mb-3 text-4xl">⚠️</div>
+            <h1 className="mb-2 text-lg font-bold">{t('boot.errorTitle')}</h1>
+            <p className="text-sm leading-relaxed text-ink-soft dark:text-ink-dark-soft">{t('boot.storageError', { error: bootError })}</p>
+          </div>
+        </div>
+      ) : (
+        ready && children
+      )}
       <div className="pointer-events-none fixed inset-x-0 bottom-24 z-[100] flex flex-col items-center gap-2 px-4 sm:bottom-6">
         {toasts.map((toastItem) => (
           <div

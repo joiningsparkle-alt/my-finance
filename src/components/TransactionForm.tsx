@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState } from 'react'
+import React, { createContext, useContext, useEffect, useMemo, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '@/db/db'
 import type { Transaction, TransactionType } from '@/db/types'
@@ -92,13 +92,14 @@ export function TxFormProvider({ children }: { children: React.ReactNode }) {
     setOpen(true)
   }
 
-  const typeCategories = categories.filter((c) => c.type === form.type)
+  const typeCategories = useMemo(() => categories.filter((c) => c.type === form.type), [categories, form.type])
 
   useEffect(() => {
-    if (!typeCategories.some((c) => String(c.id) === form.category_id)) {
-      setForm((f) => ({ ...f, category_id: typeCategories[0] ? String(typeCategories[0].id) : '' }))
-    }
-  }, [form.category_id, typeCategories])
+    setForm((f) => {
+      if (typeCategories.some((c) => String(c.id) === f.category_id)) return f
+      return { ...f, category_id: typeCategories[0] ? String(typeCategories[0].id) : '' }
+    })
+  }, [typeCategories])
 
   const set = (patch: Partial<FormState>) => setForm((f) => ({ ...f, ...patch }))
 
