@@ -1,1 +1,14 @@
-if(!self.define){let e,i={};const n=(n,s)=>(n=new URL(n+".js",s).href,i[n]||new Promise(i=>{if("document"in self){const e=document.createElement("script");e.src=n,e.onload=i,document.head.appendChild(e)}else e=n,importScripts(n),i()}).then(()=>{let e=i[n];if(!e)throw new Error(`Module ${n} didn’t register its module`);return e}));self.define=(s,r)=>{const o=e||("document"in self?document.currentScript.src:"")||location.href;if(i[o])return;let c={};const a=e=>n(e,o),t={module:{uri:o},exports:c,require:a};i[o]=Promise.all(s.map(e=>t[e]||a(e))).then(e=>(r(...e),c))}}define(["./workbox-dcde9eb3"],function(e){"use strict";self.skipWaiting(),e.clientsClaim(),e.precacheAndRoute([{url:"registerSW.js",revision:"1872c500de691dce40960bb85481de07"},{url:"pwa-512.png",revision:"d0a623223e9b662f3326325546254f3e"},{url:"pwa-192.png",revision:"cdada5cb36ea7c46975728d385c3abdf"},{url:"index.html",revision:"cee8bb9602079046a09348d848cfbca7"},{url:"favicon.svg",revision:"8b7b6da968c3fe627524f9e9a97ea5e6"},{url:"favicon-64.png",revision:"4054f775058634bdc16dccafac7a9bab"},{url:"assets/index-DYPbvPS7.js",revision:null},{url:"assets/index-BFhu9ypP.css",revision:null},{url:"favicon.svg",revision:"8b7b6da968c3fe627524f9e9a97ea5e6"},{url:"pwa-192.png",revision:"cdada5cb36ea7c46975728d385c3abdf"},{url:"pwa-512.png",revision:"d0a623223e9b662f3326325546254f3e"},{url:"manifest.webmanifest",revision:"a8d2c28fb4487f29e39e6b45252c8b4b"}],{}),e.cleanupOutdatedCaches(),e.registerRoute(new e.NavigationRoute(e.createHandlerBoundToURL("/index.html"))),e.registerRoute(/^https:\/\/fonts\.(googleapis|gstatic)\.com\/.*/i,new e.CacheFirst({cacheName:"google-fonts",plugins:[new e.ExpirationPlugin({maxEntries:20,maxAgeSeconds:31536e3})]}),"GET")});
+self.addEventListener('install', function () {
+  self.skipWaiting()
+})
+self.addEventListener('activate', function () {
+  self.registration.unregister()
+  if (self.caches && caches.keys) {
+    caches.keys().then(function (keys) {
+      keys.forEach(function (key) {
+        caches.delete(key)
+      })
+    })
+  }
+  self.clients.claim()
+})
